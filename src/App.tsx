@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Volume2, VolumeX } from 'lucide-react';
+import { Music, Pause, Volume2, VolumeX } from 'lucide-react';
 import { PauseModal } from './components/PauseModal';
 import { ResultModal } from './components/ResultModal';
 import { TitleOverlay } from './components/TitleOverlay';
@@ -90,6 +90,16 @@ export default function App() {
     });
   }, []);
 
+  const toggleMusic = useCallback(() => {
+    setConfig((prev) => {
+      const next: GameConfig = { ...prev, musicMuted: !prev.musicMuted };
+      saveConfig(next);
+      engineRef.current?.playClick();
+      engineRef.current?.setMusicMuted(next.musicMuted);
+      return next;
+    });
+  }, []);
+
   const handleStart = useCallback(() => {
     setSummary(null);
     setScreen('PLAYING');
@@ -134,11 +144,13 @@ export default function App() {
         }
       } else if (e.code === 'KeyM') {
         toggleMute();
+      } else if (e.code === 'KeyB') {
+        toggleMusic();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [screen, handlePause, handleResume, handleStart, toggleMute]);
+  }, [screen, handlePause, handleResume, handleStart, toggleMute, toggleMusic]);
 
   return (
     <main className="relative h-full w-full overflow-hidden bg-[#121614]">
@@ -159,14 +171,30 @@ export default function App() {
             <Pause className="h-5 w-5" />
           </button>
 
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={config.muted ? 'Nyalakan suara' : 'Bisukan suara'}
-            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#161D19]/80 text-[#F5F2EB] transition-colors hover:bg-[#232E28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A359]"
-          >
-            {config.muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-          </button>
+          <div className="pointer-events-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleMusic}
+              aria-label={config.musicMuted ? 'Nyalakan musik' : 'Matikan musik'}
+              aria-pressed={!config.musicMuted}
+              className={`relative flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#161D19]/80 transition-colors hover:bg-[#232E28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A359] ${
+                config.musicMuted || config.muted ? 'text-[#7F8881]' : 'text-[#D4A359]'
+              }`}
+            >
+              <Music className="h-5 w-5" />
+              {(config.musicMuted || config.muted) && (
+                <span aria-hidden="true" className="absolute h-6 w-0.5 rotate-45 rounded-full bg-current" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={config.muted ? 'Nyalakan suara' : 'Bisukan suara'}
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#161D19]/80 text-[#F5F2EB] transition-colors hover:bg-[#232E28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A359]"
+            >
+              {config.muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
       )}
 
@@ -179,7 +207,9 @@ export default function App() {
       {screen === 'PAUSED' && (
         <PauseModal
           muted={config.muted}
+          musicMuted={config.musicMuted}
           onToggleMute={toggleMute}
+          onToggleMusic={toggleMusic}
           onResume={handleResume}
           onRestart={handleStart}
           onMenu={handleMenu}

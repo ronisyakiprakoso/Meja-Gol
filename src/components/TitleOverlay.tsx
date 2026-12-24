@@ -1,4 +1,4 @@
-import { Volume2, VolumeX } from 'lucide-react';
+import { Music, Volume2, VolumeX } from 'lucide-react';
 import type { AiDifficulty, ArenaType, GameConfig, PlayerMode, SavedStats } from '../game/types';
 
 interface TitleOverlayProps {
@@ -39,15 +39,31 @@ export function TitleOverlay({ config, stats, onChangeConfig, onStart }: TitleOv
         }}
       />
 
-      {/* Mute button in top-right perimeter */}
-      <button
-        type="button"
-        onClick={() => onChangeConfig({ muted: !config.muted })}
-        aria-label={config.muted ? 'Nyalakan suara' : 'Bisukan suara'}
-        className="absolute top-4 right-4 z-30 flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#161D19]/85 text-[#F5F2EB] transition-colors hover:bg-[#232E28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A359]"
-      >
-        {config.muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-      </button>
+      {/* Audio buttons in top-right perimeter */}
+      <div className="absolute top-4 right-4 z-30 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onChangeConfig({ musicMuted: !config.musicMuted })}
+          aria-label={config.musicMuted ? 'Nyalakan musik' : 'Matikan musik'}
+          aria-pressed={!config.musicMuted}
+          className={`relative flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#161D19]/85 transition-colors hover:bg-[#232E28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A359] ${
+            config.musicMuted || config.muted ? 'text-[#7F8881]' : 'text-[#D4A359]'
+          }`}
+        >
+          <Music className="h-5 w-5" />
+          {(config.musicMuted || config.muted) && (
+            <span aria-hidden="true" className="absolute h-6 w-0.5 rotate-45 rounded-full bg-current" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => onChangeConfig({ muted: !config.muted })}
+          aria-label={config.muted ? 'Nyalakan suara' : 'Bisukan suara'}
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#161D19]/85 text-[#F5F2EB] transition-colors hover:bg-[#232E28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A359]"
+        >
+          {config.muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+        </button>
+      </div>
 
       {/* Main Centered Lockup & Compact Setup Panel */}
       <div className="animate-overlay-in relative z-20 flex max-h-full w-full max-w-[430px] flex-col items-center overflow-y-auto py-2">

@@ -11,6 +11,7 @@ export interface GameConfig {
   aiDifficulty: AiDifficulty;
   doubleBall: boolean;
   muted: boolean;
+  musicMuted: boolean;
 }
 
 export interface PlayerPalette {
@@ -113,6 +114,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   aiDifficulty: 'normal',
   doubleBall: false,
   muted: false,
+  musicMuted: false,
 };
 
 export const DEFAULT_STATS: SavedStats = {
@@ -143,6 +145,7 @@ export function loadConfig(): GameConfig {
           : DEFAULT_CONFIG.aiDifficulty,
       doubleBall: Boolean(parsed.doubleBall),
       muted: Boolean(parsed.muted),
+      musicMuted: Boolean(parsed.musicMuted),
     };
   } catch {
     return DEFAULT_CONFIG;

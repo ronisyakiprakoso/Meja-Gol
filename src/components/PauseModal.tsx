@@ -1,14 +1,24 @@
-import { Home, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { Home, Music, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 
 interface PauseModalProps {
   muted: boolean;
+  musicMuted: boolean;
   onToggleMute: () => void;
+  onToggleMusic: () => void;
   onResume: () => void;
   onRestart: () => void;
   onMenu: () => void;
 }
 
-export function PauseModal({ muted, onToggleMute, onResume, onRestart, onMenu }: PauseModalProps) {
+export function PauseModal({
+  muted,
+  musicMuted,
+  onToggleMute,
+  onToggleMusic,
+  onResume,
+  onRestart,
+  onMenu,
+}: PauseModalProps) {
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/65 p-4">
       <div className="animate-overlay-in w-full max-w-[340px] rounded-2xl border border-white/14 bg-[#161D19] p-6 text-center shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
@@ -36,14 +46,26 @@ export function PauseModal({ muted, onToggleMute, onResume, onRestart, onMenu }:
             Ulangi Laga
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleMute}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-white/6 px-4 text-sm font-medium text-[#D6D3CB] transition-colors hover:bg-white/12"
-          >
-            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-            {muted ? 'Suara: Mati' : 'Suara: Nyala'}
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={onToggleMusic}
+              className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white/6 px-3 text-xs font-medium transition-colors hover:bg-white/12 ${
+                musicMuted || muted ? 'text-[#8C948E]' : 'text-[#D4A359]'
+              }`}
+            >
+              <Music className="h-4 w-4" />
+              {musicMuted ? 'Musik: Mati' : 'Musik: Nyala'}
+            </button>
+            <button
+              type="button"
+              onClick={onToggleMute}
+              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-white/6 px-3 text-xs font-medium text-[#D6D3CB] transition-colors hover:bg-white/12"
+            >
+              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              {muted ? 'Suara: Mati' : 'Suara: Nyala'}
+            </button>
+          </div>
 
           <button
             type="button"

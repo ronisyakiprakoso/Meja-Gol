@@ -184,6 +184,8 @@ export class TableHockeyEngine {
     this.ctx = ctx;
     this.sound = new SoundEngine();
     this.sound.setMuted(initialConfig.muted);
+    this.sound.setMusicMuted(initialConfig.musicMuted);
+    this.sound.setMusicContext(initialConfig.arena, this.screen);
     this.config = { ...initialConfig };
     this.callbacks = callbacks;
 
@@ -227,6 +229,7 @@ export class TableHockeyEngine {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    this.sound.destroy();
     this.unbindEvents();
   }
 
@@ -237,6 +240,8 @@ export class TableHockeyEngine {
     const targetChanged = next.targetScore !== this.config.targetScore;
     this.config = { ...next };
     this.sound.setMuted(next.muted);
+    this.sound.setMusicMuted(next.musicMuted);
+    this.sound.setMusicContext(next.arena, this.screen);
 
     if (arenaChanged) {
       this.textures = null;
@@ -255,6 +260,11 @@ export class TableHockeyEngine {
     this.sound.setMuted(muted);
   }
 
+  setMusicMuted(musicMuted: boolean): void {
+    this.config.musicMuted = musicMuted;
+    this.sound.setMusicMuted(musicMuted);
+  }
+
   playClick(): void {
     this.sound.unlock();
     this.sound.playClick();
@@ -264,6 +274,7 @@ export class TableHockeyEngine {
     this.sound.unlock();
     this.sound.playClick();
     this.screen = 'PLAYING';
+    this.sound.setMusicContext(this.config.arena, this.screen);
     this.setupMatch(false);
     this.resize();
   }
@@ -271,6 +282,7 @@ export class TableHockeyEngine {
   pause(): void {
     if (this.screen !== 'PLAYING') return;
     this.screen = 'PAUSED';
+    this.sound.setMusicContext(this.config.arena, this.screen);
     this.activePointers.clear();
     this.heldKeys.clear();
     this.sound.playClick();
@@ -279,12 +291,14 @@ export class TableHockeyEngine {
   resume(): void {
     if (this.screen !== 'PAUSED') return;
     this.screen = 'PLAYING';
+    this.sound.setMusicContext(this.config.arena, this.screen);
     this.lastTs = performance.now();
     this.sound.playClick();
   }
 
   returnToTitle(): void {
     this.screen = 'TITLE';
+    this.sound.setMusicContext(this.config.arena, this.screen);
     this.activePointers.clear();
     this.heldKeys.clear();
     this.setupMatch(true);
@@ -1505,6 +1519,7 @@ export class TableHockeyEngine {
 
   private finishMatch(winnerId: number): void {
     this.screen = 'GAME_OVER';
+    this.sound.setMusicContext(this.config.arena, this.screen);
     this.activePointers.clear();
     this.heldKeys.clear();
     this.sound.playVictory();
